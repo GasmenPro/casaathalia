@@ -12,8 +12,8 @@ window.CASA = {
   contact: {
     lines: ["Email and phone coming soon"], // TODO: client copy (email / phone)
     address: "Ilocos Sur coast, Philippines",
-    mapsUrl: "https://www.google.com/maps?q=17.3689,120.4503",
-    directionsUrl: "https://www.google.com/maps/dir/?api=1&destination=17.3689,120.4503",
+    mapsUrl: "https://maps.app.goo.gl/zPYa36A3hCzyjbUm8",          // Casa Athalia listing on Google Maps
+    directionsUrl: "https://maps.app.goo.gl/zPYa36A3hCzyjbUm8",    // "Get directions" button (listing has a Directions button)
     coords: "17.3689° N, 120.4503° E"
   },
 
