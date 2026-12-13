@@ -7,6 +7,11 @@
   "use strict";
 
   var DATA = window.CASA;
+  /* Photo for the current Day/Sunset/Night mode (items may define modePhotos). */
+  function photoFor(item) {
+    var m = document.documentElement.getAttribute("data-mode");
+    return (item.modePhotos && item.modePhotos[m]) || item.photo;
+  }
   var $ = function (s, root) { return (root || document).querySelector(s); };
   var $$ = function (s, root) { return Array.prototype.slice.call((root || document).querySelectorAll(s)); };
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -157,6 +162,9 @@
       b.tabIndex = on ? 0 : -1;
     });
     if (save) { try { localStorage.setItem("casa-mode", mode); } catch (e) { /* storage blocked */ } }
+    var tc = document.querySelector('meta[name="theme-color"]');
+    if (tc) tc.setAttribute("content", { day: "#FBF9F5", sunset: "#F7EEE6", night: "#111418" }[mode]);
+    document.dispatchEvent(new CustomEvent("casa:mode", { detail: mode }));
   }
   modeBtns.forEach(function (b, i) {
     b.addEventListener("click", function () { setMode(b.getAttribute("data-mode"), true); });
@@ -268,7 +276,7 @@
         layer.className = "flat-layer";
         var img = document.createElement("img");
         img.alt = s.alt || s.label;
-        img.setAttribute("data-name", s.photo);
+        img.setAttribute("data-name", photoFor(s));
         img.width = 1600; img.height = 1200;
         img.draggable = false;
         layer.appendChild(img);
@@ -286,8 +294,19 @@
 
     function ensureLoaded(i) {
       var f = flatScenes[i];
-      if (f && !f.loaded) { f.img.src = imgSrc(scenes[i].photo); f.loaded = true; }
+      if (f && !f.loaded) { f.img.src = imgSrc(photoFor(scenes[i])); f.loaded = true; }
     }
+    /* Swap mode-specific photos (e.g. Entrance by day / sunset / night). */
+    document.addEventListener("casa:mode", function () {
+      flatScenes.forEach(function (f, i) {
+        var s = scenes[i];
+        if (!f || !s.modePhotos) return;
+        var name = photoFor(s);
+        f.img.setAttribute("data-name", name);
+        f.img.classList.remove("is-missing");
+        if (f.loaded) f.img.src = imgSrc(name);
+      });
+    });
 
     function bounds() {
       var w = flatWrap.clientWidth;
@@ -645,7 +664,7 @@
     var front = imgA, back = imgB;
 
     var svg = svgEl("svg", { viewBox: "0 0 764 496", role: "group", "aria-label": "Floor plan of Casa Athalia" });
-    var wallsG = svgEl("g", { "aria-hidden": "true" });
+    var wallsG = svgEl("g", { "aria-hidden": "true", class: "plan-walls" });
 
     rooms.forEach(function (r) {
       if (r.x == null) return;
@@ -660,7 +679,7 @@
       sub.textContent = r.sub;
       g.appendChild(name); g.appendChild(sub);
       g.appendChild(svgEl("rect", { class: "focus", x: r.x + 8, y: r.y + 8, width: r.w - 16, height: r.h - 16, rx: 4 }));
-      wallsG.appendChild(svgEl("rect", { x: r.x, y: r.y, width: r.w, height: r.h, fill: "none", stroke: "var(--ink)", "stroke-width": 6 }));
+      wallsG.appendChild(svgEl("rect", { x: r.x, y: r.y, width: r.w, height: r.h, fill: "none", "stroke-width": 6 }));
       bind(g, r.id);
       svg.appendChild(g);
       groups[r.id] = g;
@@ -704,9 +723,9 @@
       chipBtns[r.id] = b;
     });
 
-    function select(id) {
+    function select(id, force) {
       var r = rooms.filter(function (x) { return x.id === id; })[0];
-      if (!r || current === id) return;
+      if (!r || (current === id && !force)) return;
       var first = current === null;
       current = id;
       Object.keys(groups).forEach(function (k) { groups[k].setAttribute("aria-pressed", k === id ? "true" : "false"); });
@@ -716,11 +735,12 @@
       $("#roomDesc").textContent = r.desc;
       if (first) {
         front.alt = r.alt;
-        if (front.getAttribute("data-name") !== r.photo) { front.setAttribute("data-name", r.photo); front.src = imgSrc(r.photo); }
+        if (front.getAttribute("data-name") !== photoFor(r)) { front.setAttribute("data-name", photoFor(r)); front.src = imgSrc(photoFor(r)); }
         return;
       }
+      if (front.getAttribute("data-name") === photoFor(r)) return;
       back.classList.remove("is-missing");
-      back.setAttribute("data-name", r.photo);
+      back.setAttribute("data-name", photoFor(r));
       back.alt = r.alt;
       var swap = function () {
         back.classList.add("is-on"); back.removeAttribute("aria-hidden");
@@ -728,7 +748,7 @@
         var t = front; front = back; back = t;
       };
       back.onload = swap;
-      back.src = imgSrc(r.photo);
+      back.src = imgSrc(photoFor(r));
       if (back.complete && back.naturalWidth) { back.onload = null; swap(); }
     }
 
@@ -738,6 +758,7 @@
     });
 
     select(DATA.defaultRoom || "pool");
+    document.addEventListener("casa:mode", function () { if (current) select(current, true); });
   })();
 
   /* ======================================================= GALLERY + LIGHTBOX */

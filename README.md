@@ -96,6 +96,9 @@ No build command or configuration is needed.
 
 ## Notes
 
-- The Day, Sunset or Night hero mode defaults to the visitor's local time and remembers their choice.
+- **Day / Sunset / Night themes:** the hero switch restyles the whole page, not just the hero photo.
+  - The theme defaults to the visitor's local time and remembers their choice.
+  - Each theme's colours are in `css/styles.css`: Day is `:root`, then `html[data-mode="sunset"]` and `html[data-mode="night"]`.
+  - Photos can follow the mode too: add `modePhotos: { sunset: "...", night: "..." }` to a scene or room in `data.js`. The Entrance already does this.
 - All motion respects `prefers-reduced-motion`.
 - The colour tokens are at the top of `css/styles.css` (`:root`).

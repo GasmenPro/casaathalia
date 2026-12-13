@@ -3,6 +3,8 @@
    All editable content lives here. main.js reads window.CASA.
    Image names refer to files in assets/img/<name>.webp (falls back to .jpg,
    then to a beige placeholder if neither exists).
+   modePhotos: optional { sunset: "...", night: "..." } swaps the photo when
+   the visitor switches the hero's Day / Sunset / Night mode.
    ========================================================================= */
 window.CASA = {
 
@@ -43,6 +45,7 @@ window.CASA = {
      room: which floor-plan room lights up on the mini map              */
   scenes: [
     { id: "entrance", label: "Entrance", photo: "front-day", room: "entrance",
+      modePhotos: { sunset: "front-sunset", night: "front-night" }, // follows the Day/Sunset/Night switch
       alt: "The arched entrance gate in the whitewashed front wall",
       hotspots: [
         { target: "room1-living", label: "Enter Room 1", x: 49, y: 50, pitch: -2, yaw: 0 },
@@ -140,6 +143,7 @@ window.CASA = {
       desc: "Cook in the open air, with the sea just past the counter." },       // TODO: client copy
     { id: "entrance", x: 20,  y: 358, w: 240, h: 54,  name: "Entrance",        sub: "ARRIVAL",
       eyebrow: "Arrival", photo: "front-day", scene: "entrance",
+      modePhotos: { sunset: "front-sunset", night: "front-night" },
       alt: "The whitewashed front wall and arched gate",
       desc: "Through the arched gate, the noise of the road falls away." },     // TODO: client copy
     { id: "lawn",     x: 260, y: 358, w: 260, h: 54,  name: "Lawn",            sub: "LAWN",
