@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en" data-mode="day">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Casa Athalia — Beachfront villa, Ilocos Sur</title>
+  <meta name="description" content="Casa Athalia is a whitewashed beachfront villa on the Ilocos Sur coast, Philippines, shaped around a private pool and the open sea.">
+  <meta name="theme-color" content="#FBF9F5">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Casa Athalia — Beachfront villa, Ilocos Sur">
+  <meta property="og:description" content="A whitewashed sanctuary on the shore, shaped around a private pool and the open sea.">
+  <meta property="og:image" content="assets/img/front-sunset.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" type="image/png" href="assets/icons/favicon.png">
+  <link rel="apple-touch-icon" href="assets/img/logo-mark.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Jost:wght@300;400;500&display=swap">
+
+  <link rel="preload" as="image" href="assets/img/front-day.webp" type="image/webp" fetchpriority="high">
+  <link rel="stylesheet" href="css/styles.css">
+  <script>
+    /* Pick the hero mode before first paint to avoid a flash. */
+    (function () {
+      var m;
+      try { m = localStorage.getItem("casa-mode"); } catch (e) {}
+      if (m !== "day" && m !== "sunset" && m !== "night") {
+        var h = new Date().getHours();
+        m = h >= 6 && h < 17 ? "day" : h >= 17 && h < 19 ? "sunset" : "night";
+      }
+      document.documentElement.setAttribute("data-mode", m);
+      document.documentElement.classList.add("js");
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- ============================================================ HEADER -->
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="Casa Athalia, back to top">
+        <img class="brand-mark" src="assets/img/logo-mark.webp" data-name="logo-mark" width="30" height="30" alt="">
+        <span class="brand-word">Casa Athalia</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <ul class="nav-links">
+          <li><a href="#villa">The villa</a></li>
+          <li><a href="#walkthrough">Walkthrough</a></li>
+          <li><a href="#spaces">Spaces</a></li>
+          <li><a href="#floorplan">Floor plan</a></li>
+          <li><a href="#gallery">Gallery</a></li>
+        </ul>
+      </nav>
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menuSheet">
+        <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 7h16M3 15h16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="menu-sheet" id="menuSheet" role="dialog" aria-modal="true" aria-label="Menu" hidden>
+    <button class="menu-close" id="menuClose" type="button" aria-label="Close menu">
+      <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M5 5l12 12M17 5L5 17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    </button>
+    <ul class="menu-links">
+      <li><a href="#villa">The villa</a></li>
+      <li><a href="#walkthrough">Walkthrough</a></li>
+      <li><a href="#spaces">Spaces</a></li>
+      <li><a href="#floorplan">Floor plan</a></li>
+      <li><a href="#gallery">Gallery</a></li>
+      <li><a href="#location">Find us</a></li>
+    </ul>
+  </div>
+
+  <main id="main">
+    <!-- ============================================================ HERO -->
+    <section class="hero" id="top" aria-label="Introduction">
+      <div class="hero-media">
+        <img class="hero-img is-on" data-mode-img="day" src="assets/img/front-day.webp" data-name="front-day" width="2000" height="1339" fetchpriority="high"
+             alt="Casa Athalia's whitewashed front wall and A-frame villa in daylight">
+        <img class="hero-img" data-mode-img="sunset" data-src="assets/img/front-sunset.webp" data-name="front-sunset" width="2000" height="1339"
+             alt="Casa Athalia's front wall and A-frame villa under a pink sunset sky">
+        <img class="hero-img" data-mode-img="night" data-src="assets/img/front-night.webp" data-name="front-night" width="2000" height="1339"
+             alt="Casa Athalia's front wall and villa lit warmly at night">
+      </div>
+      <div class="hero-shade" aria-hidden="true"></div>
+      <div class="top-shade" aria-hidden="true"></div>
+
+      <div class="hero-content">
+        <h1 class="hero-title"><span>Where the sea</span> <span>keeps you still.</span></h1>
+        <div class="mode-switch" role="radiogroup" aria-label="Time of day">
+          <button type="button" role="radio" data-mode="day" aria-checked="true">Day</button>
+          <button type="button" role="radio" data-mode="sunset" aria-checked="false">Sunset</button>
+          <button type="button" role="radio" data-mode="night" aria-checked="false">Night</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ VILLA -->
+    <section class="villa" id="villa" aria-labelledby="villaTitle">
+      <div class="villa-inner">
+        <div class="villa-text reveal">
+          <h2 class="visually-hidden" id="villaTitle">The villa</h2>
+          <p class="villa-story">A whitewashed sanctuary on the shore, shaped around a private pool and the open sea.</p>
+          <ul class="tags" aria-label="Features">
+            <li>Three rooms</li><li>Private pool</li><li>Garden</li><li>Outdoor kitchen</li><li>Lawn</li><li>Beachfront</li>
+          </ul>
+        </div>
+        <div class="arches" aria-hidden="false">
+          <div class="arch arch-lg" data-parallax="1.05">
+            <img src="assets/img/room-1-03.webp" data-name="room-1-03" width="420" height="608" loading="lazy"
+                 alt="Living room with vaulted timber ceiling and a white sofa">
+          </div>
+          <div class="arch arch-sm" data-parallax="0.9">
+            <img src="assets/img/pool-03.webp" data-name="pool-03" width="288" height="410" loading="lazy"
+                 alt="Private pool and glass doors lit at night">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================== WALKTHROUGH -->
+    <section class="walk" id="walkthrough" aria-labelledby="walkTitle" tabindex="-1">
+      <div class="walk-stage" id="walkStage">
+        <div class="walk-flat" id="walkFlat"></div>
+        <div class="walk-pano" id="walkPano" hidden></div>
+      </div>
+      <div class="walk-shade" aria-hidden="true"></div>
+
+      <div class="walk-ui">
+        <div class="walk-head">
+          <div>
+            <h2 class="walk-title" id="walkTitle">Walk through</h2>
+            <p class="walk-sub">Drag to look around · tap a dot to walk</p>
+          </div>
+          <div class="walk-actions">
+            <button class="glass-pill" id="tourBtn" type="button" aria-pressed="false">
+              <svg class="i-play" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z" fill="currentColor"/></svg>
+              <svg class="i-pause" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5h2v9H3zM7 1.5h2v9H7z" fill="currentColor"/></svg>
+              <span>Tour</span>
+            </button>
+            <button class="glass-pill" id="fsBtn" type="button">
+              <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 4.5V1h3.5M7.5 1H11v3.5M11 7.5V11H7.5M4.5 11H1V7.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+              <span>Full screen</span>
+            </button>
+          </div>
+        </div>
+
+        <p class="visually-hidden" id="sceneLive" aria-live="polite"></p>
+
+        <div class="walk-foot">
+          <div class="minimap" id="minimap" aria-label="Mini map"></div>
+          <div class="progress" aria-hidden="true"><span id="progressFill"></span></div>
+          <div class="scene-pills" id="scenePills" role="group" aria-label="Scenes"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================== SPACES -->
+    <section class="spaces" id="spaces" aria-labelledby="spacesTitle">
+      <div class="section-head container reveal">
+        <h2 class="section-title" id="spacesTitle">The spaces</h2>
+        <div class="arrows">
+          <button class="arrow-btn arrow-prev" id="spacesPrev" type="button" aria-label="Previous space">
+            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M14 9H4M8 5L4 9l4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button class="arrow-btn arrow-next" id="spacesNext" type="button" aria-label="Next space">
+            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 9h10M10 5l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+      <ul class="spaces-track" id="spacesTrack" aria-label="Spaces"></ul>
+    </section>
+
+    <!-- ======================================================= FLOOR PLAN -->
+    <section class="floor" id="floorplan" aria-labelledby="floorTitle">
+      <div class="container">
+        <h2 class="section-title reveal" id="floorTitle">Floor plan</h2>
+        <div class="floor-grid">
+          <div class="plan-col reveal">
+            <p class="plan-hint">Tap a room to look inside.</p>
+            <div class="plan-card" id="planCard"></div>
+          </div>
+          <div class="room-info reveal" id="roomInfo">
+            <div class="room-photo arch">
+              <img id="roomImgA" class="is-on" src="assets/img/pool-01.webp" data-name="pool-01" width="400" height="300" loading="lazy" alt="Private pool glowing at night">
+            </div>
+            <p class="room-eyebrow" id="roomEyebrow">Private pool</p>
+            <h3 class="room-name" id="roomName">Pool</h3>
+            <p class="room-desc" id="roomDesc">The heart of the house, glowing after dark.</p>
+            <div class="chips" id="roomChips" role="group" aria-label="Choose a room"></div>
+            <button class="btn-ink" id="walkInBtn" type="button">Walk in 3D <span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================== AFTERNOON -->
+    <section class="afternoon" aria-label="Afternoon">
+      <div class="afternoon-bg" id="afternoonBg">
+        <img src="assets/img/golden.webp" data-name="golden" width="960" height="1280" loading="lazy" alt="">
+      </div>
+      <div class="afternoon-shade" aria-hidden="true"></div>
+      <blockquote class="afternoon-quote reveal"><p>By afternoon, the whole house turns to gold.</p></blockquote>
+    </section>
+
+    <!-- ========================================================== GALLERY -->
+    <section class="gallery" id="gallery" aria-labelledby="galleryTitle">
+      <div class="gallery-inner">
+        <h2 class="section-title reveal" id="galleryTitle">Moments</h2>
+        <div class="masonry" id="masonry"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================= LOCATION -->
+    <section class="location" id="location" aria-labelledby="locTitle">
+      <div class="container loc-grid">
+        <div class="loc-text reveal">
+          <h2 class="loc-title" id="locTitle">Find us<br>by the sea</h2>
+          <p class="loc-sub">Ilocos Sur coast, Philippines</p>
+          <p class="loc-coords" id="locCoords">17.3689° N, 120.4503° E</p>
+          <a class="btn-ink" id="directionsBtn" href="https://www.google.com/maps/dir/?api=1&amp;destination=17.3689,120.4503" target="_blank" rel="noopener">Get directions <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="map-card reveal">
+          <svg viewBox="0 0 640 440" role="img" aria-labelledby="mapDesc" preserveAspectRatio="xMidYMid slice">
+            <title id="mapDesc">Stylised map: Casa Athalia sits on the coastline of the West Philippine Sea, about 23 km south of Vigan.</title>
+            <rect width="640" height="440" fill="var(--land)"/>
+            <path d="M0 0H300C292 40 318 70 306 110C294 150 270 170 282 214C292 252 322 270 310 316C300 352 276 380 290 440H0Z" fill="var(--sea)"/>
+            <path d="M300 0C292 40 318 70 306 110C294 150 270 170 282 214C292 252 322 270 310 316C300 352 276 380 290 440" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="1.2"/>
+            <g fill="none" stroke="rgba(255,255,255,.12)" stroke-width="1">
+              <path d="M40 120q20-8 40 0t40 0t40 0"/><path d="M90 300q20-8 40 0t40 0t40 0"/><path d="M30 380q20-8 40 0t40 0"/>
+            </g>
+            <text x="44" y="250" class="map-sea-label">West Philippine Sea</text>
+            <path d="M436 186V58" stroke="var(--ink-soft)" stroke-width="1.2" stroke-dasharray="2 5" stroke-linecap="round"/>
+            <circle cx="436" cy="50" r="4" fill="var(--ink-soft)"/>
+            <text x="450" y="54" class="map-land-label">Vigan · about 23 km</text>
+            <g class="map-pin" transform="translate(284 214)">
+              <circle class="pin-pulse" r="10" fill="rgba(255,255,255,.55)"/>
+              <circle r="7" fill="#fff" stroke="var(--ink)" stroke-width="2.5"/>
+              <rect x="18" y="-15" width="112" height="30" rx="15" fill="var(--ink)"/>
+              <text x="74" y="5" text-anchor="middle" class="map-pin-label">Casa Athalia</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================================================ FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <div class="foot-cols reveal">
+        <div>
+          <p class="eyebrow">Contact</p>
+          <ul id="contactList"><li>Email and phone coming soon</li></ul>
+        </div>
+        <div>
+          <p class="eyebrow">Visit</p>
+          <ul>
+            <li id="visitAddress">Ilocos Sur coast, Philippines</li>
+            <li><a id="mapsLink" href="https://www.google.com/maps?q=17.3689,120.4503" target="_blank" rel="noopener">Open in Google Maps
+              <svg class="ext" width="11" height="11" viewBox="0 0 11 11" aria-hidden="true"><path d="M4 1.5h5.5V7M9.5 1.5L2 9" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><span class="visually-hidden"> (opens in a new tab)</span></a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="eyebrow">Follow</p>
+          <ul id="socialList"></ul>
+        </div>
+        <div>
+          <p class="eyebrow">Explore</p>
+          <ul>
+            <li><a href="#walkthrough">3D walkthrough</a></li>
+            <li><a href="#spaces">Spaces</a></li>
+            <li><a href="#gallery">Gallery</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="wordmark reveal" aria-hidden="true">Casa Athalia</p>
+      <div class="legal">
+        <p>© <span id="year"></span> Casa Athalia</p>
+        <p><a href="#">Privacy</a> · <a href="#">Terms</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================= LIGHTBOX -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer" hidden>
+    <p class="lb-counter" id="lbCounter" aria-live="polite"></p>
+    <button class="lb-btn lb-close" id="lbClose" type="button" aria-label="Close">
+      <svg width="20" height="20" viewBox="0 0 22 22" aria-hidden="true"><path d="M5 5l12 12M17 5L5 17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    </button>
+    <button class="lb-btn lb-prev" id="lbPrev" type="button" aria-label="Previous photo">
+      <svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 4L6 9l5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <figure class="lb-figure" id="lbFigure"></figure>
+    <button class="lb-btn lb-next" id="lbNext" type="button" aria-label="Next photo">
+      <svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><path d="M7 4l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
