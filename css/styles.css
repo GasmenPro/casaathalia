@@ -220,7 +220,26 @@ img.is-missing { background: var(--ph); object-fit: cover; }
   text-align: right; font: 300 clamp(42px, 6.1vw, 88px)/1.09 var(--serif); letter-spacing: -0.01em;
   text-shadow: 0 2px 30px rgba(0,0,0,.15);
 }
-.hero-title span { display: block; }
+.hero-title .line { display: block; overflow: hidden; padding: 0 .04em .1em; margin-bottom: -.1em; }
+.hero-title .line > span { display: block; }
+
+/* ---- hero opening: lines rise from behind a mask, photo settles slowly ---- */
+.js .hero-title .line > span { transform: translateY(175%); }
+.js .mode-switch, .js .site-header .header-inner { opacity: 0; }
+.hero-go .hero-title .line > span { animation: heroRise 1.3s cubic-bezier(.2,.75,.15,1) forwards; }
+.hero-go .hero-title .line:nth-child(1) > span { animation-delay: .15s; }
+.hero-go .hero-title .line:nth-child(2) > span { animation-delay: .32s; }
+.hero-go .mode-switch { animation: heroFade 1s var(--ease) .9s forwards; }
+.hero-go .site-header .header-inner { animation: heroFade 1s var(--ease) .6s forwards; }
+@keyframes heroRise { to { transform: translateY(0); } }
+@keyframes heroFade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.hero-img.is-on { animation: kenBurns 22s cubic-bezier(.25,.1,.25,1) forwards; }
+@keyframes kenBurns { from { scale: 1.08; } to { scale: 1; } }
+
+/* ---- theme change: the new theme spreads out in a circle from the button ---- */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { z-index: 2; }
+html.vt-instant *, html.vt-instant *::before, html.vt-instant *::after { transition: none !important; }
 .mode-switch {
   position: absolute; right: var(--g); bottom: 40px; display: flex; gap: 2px; padding: 6px;
   background: var(--glass); border: 1px solid rgba(255,255,255,.35); border-radius: var(--radius-pill);
@@ -268,9 +287,17 @@ img.is-missing { background: var(--ph); object-fit: cover; }
 .walk-flat { overflow: hidden; touch-action: pan-y; cursor: grab; }
 .walk-flat.is-dragging { cursor: grabbing; }
 .flat-scene {
-  position: absolute; inset: 0; opacity: 0; transition: opacity .4s var(--ease); pointer-events: none;
+  position: absolute; inset: 0; opacity: 0; pointer-events: none;
+  transition: opacity .6s var(--ease), transform 1.2s cubic-bezier(.2,.7,.15,1);
 }
 .flat-scene.is-on { opacity: 1; pointer-events: auto; }
+/* walkthrough step-in (after .is-on so these win) */
+.flat-scene.is-arriving { opacity: 0; transform: scale(1.1); transition: none; }
+.flat-scene.is-settling { opacity: 0; transform: scale(1.035); transition: none; }
+.flat-scene.is-stepping {
+  z-index: 1; opacity: 0; transform: scale(1.35);
+  transition: transform .95s cubic-bezier(.55,0,.25,1), opacity .55s ease .3s;
+}
 .flat-layer { position: absolute; top: 0; left: 0; width: 130%; height: 100%; will-change: transform; }
 .flat-layer > img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
 .walk-pano { transition: opacity .4s var(--ease); }
@@ -340,7 +367,8 @@ div.pnlm-hotspot-base.casa-hs .hotspot { position: absolute; left: 0; top: 0; }
 .minimap .mm-room:hover, .minimap .mm-room:focus-visible { fill: rgba(255,255,255,.18); outline: none; }
 .minimap .mm-room.is-current { fill: rgba(224,168,79,.18); }
 .minimap .mm-water { fill: rgba(169,194,186,.55); pointer-events: none; }
-.minimap .mm-dot { fill: var(--gold); transition: transform .5s var(--ease); }
+.minimap .mm-dot { fill: var(--gold); }
+.minimap .mm-marker { transition: transform .9s cubic-bezier(.6,0,.2,1); pointer-events: none; }
 .minimap .mm-pulse { fill: none; stroke: var(--gold); stroke-width: 4; transform-box: fill-box; transform-origin: center; animation: mmPulse 1.8s ease-out infinite; }
 @keyframes mmPulse { from { transform: scale(1); opacity: .9; } to { transform: scale(3); opacity: 0; } }
 
@@ -500,13 +528,16 @@ div.pnlm-hotspot-base.casa-hs .hotspot { position: absolute; left: 0; top: 0; }
 
 /* ------------------------------------------------------------- lightbox */
 .lightbox {
-  position: fixed; inset: 0; z-index: 150; background: rgba(18,15,12,.96); color: #fff;
-  display: flex; align-items: center; justify-content: center; animation: lbIn .3s var(--ease);
+  position: fixed; inset: 0; z-index: 150; color: #fff;
+  display: flex; align-items: center; justify-content: center;
 }
+.lb-backdrop { position: absolute; inset: 0; background: rgba(18,15,12,.96); }
+.lb-figure { position: relative; }
+.lightbox .lb-btn, .lightbox .lb-counter { transition: opacity .35s var(--ease), background-color .25s; }
+.lightbox.is-moving .lb-btn, .lightbox.is-moving .lb-counter { opacity: 0; }
 .lightbox[hidden] { display: none; }
-@keyframes lbIn { from { opacity: 0; } }
 .lb-figure { max-width: min(92vw, 1200px); max-height: 86vh; display: flex; align-items: center; justify-content: center; touch-action: pan-y; }
-.lb-figure img { max-width: 100%; max-height: 86vh; width: auto; height: auto; border-radius: 8px; object-fit: contain; transition: opacity .25s; }
+.lb-figure img { max-width: 100%; max-height: 86vh; width: auto; height: auto; border-radius: 8px; object-fit: contain; will-change: transform; }
 .lb-counter { position: absolute; top: 28px; left: 50%; transform: translateX(-50%); font: 400 13px/1 var(--sans); letter-spacing: .08em; color: rgba(255,255,255,.85); }
 .lb-btn {
   position: absolute; width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center;

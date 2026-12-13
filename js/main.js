@@ -166,18 +166,62 @@
     if (tc) tc.setAttribute("content", { day: "#FBF9F5", sunset: "#F7EEE6", night: "#111418" }[mode]);
     document.dispatchEvent(new CustomEvent("casa:mode", { detail: mode }));
   }
+  /* Theme change spreads out in a circle from the chosen button
+     (View Transitions API; plain cross-fade where unsupported).   */
+  var switching = false;
+  function whenLoaded(img) {
+    loadHeroImg(img);
+    if (img.complete && img.naturalWidth) return Promise.resolve();
+    return new Promise(function (resolve) {
+      var done = function () { resolve(); };
+      img.addEventListener("load", done, { once: true });
+      img.addEventListener("error", done, { once: true });
+      setTimeout(done, 900);
+    });
+  }
+  function switchMode(mode, btn) {
+    var html = document.documentElement;
+    if (mode === html.getAttribute("data-mode") || switching) return;
+    if (!document.startViewTransition || reduceMotion.matches) { setMode(mode, true); return; }
+    var r = btn.getBoundingClientRect();
+    var x = r.left + r.width / 2, y = r.top + r.height / 2;
+    var radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    var target = heroImgs.filter(function (img) { return img.getAttribute("data-mode-img") === mode; })[0];
+    switching = true;
+    whenLoaded(target).then(function () {
+      var vt = document.startViewTransition(function () {
+        html.classList.add("vt-instant");
+        setMode(mode, true);
+      });
+      vt.ready.then(function () {
+        html.animate(
+          { clipPath: ["circle(0px at " + x + "px " + y + "px)", "circle(" + radius + "px at " + x + "px " + y + "px)"] },
+          { duration: 1100, easing: "cubic-bezier(.65,0,.25,1)", pseudoElement: "::view-transition-new(root)" }
+        );
+      }).catch(function () {});
+      vt.finished.finally(function () { html.classList.remove("vt-instant"); switching = false; });
+    });
+  }
+
   modeBtns.forEach(function (b, i) {
-    b.addEventListener("click", function () { setMode(b.getAttribute("data-mode"), true); });
+    b.addEventListener("click", function () { switchMode(b.getAttribute("data-mode"), b); });
     b.addEventListener("keydown", function (e) {
       var d = (e.key === "ArrowRight" || e.key === "ArrowDown") ? 1 : (e.key === "ArrowLeft" || e.key === "ArrowUp") ? -1 : 0;
       if (!d) return;
       e.preventDefault();
       var next = modeBtns[(i + d + modeBtns.length) % modeBtns.length];
-      setMode(next.getAttribute("data-mode"), true);
       next.focus();
+      switchMode(next.getAttribute("data-mode"), next);
     });
   });
   setMode(document.documentElement.getAttribute("data-mode"), false);
+
+  /* Hero opening: start once the fonts are ready so the lines rise cleanly. */
+  (function () {
+    var go = function () { document.documentElement.classList.add("hero-go"); };
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(go);
+    setTimeout(go, 1500);
+  })();
   window.addEventListener("load", function () {
     var idle = window.requestIdleCallback || function (fn) { setTimeout(fn, 1200); };
     idle(function () { heroImgs.forEach(loadHeroImg); });
@@ -262,7 +306,12 @@
       b.className = "hotspot";
       b.innerHTML = '<span class="hotspot-dot" aria-hidden="true"></span><span class="hotspot-label"></span>';
       b.lastChild.textContent = h.label;
-      b.addEventListener("click", function (e) { e.stopPropagation(); stopTour(); go(sceneIndex(h.target)); });
+      b.addEventListener("click", function (e) {
+        e.stopPropagation(); stopTour();
+        /* step toward the dot: zoom origin = the hotspot's position in the stage */
+        var st = flatWrap.getBoundingClientRect(), r = b.querySelector(".hotspot-dot").getBoundingClientRect();
+        go(sceneIndex(h.target), { x: r.left + r.width / 2 - st.left, y: r.top + r.height / 2 - st.top });
+      });
       b.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
       return b;
     }
@@ -432,27 +481,48 @@
         mmRooms[r.id] = r;
         if (r.id === "pool") svg.appendChild(svgEl("rect", { x: r.x + 18, y: r.y + 18, width: r.w - 36, height: r.h - 36, class: "mm-water" }));
       });
+      mmDot = svgEl("g", { class: "mm-marker" });
       mmPulse = svgEl("circle", { r: 12, class: "mm-pulse" });
-      mmDot = svgEl("circle", { r: 12, class: "mm-dot" });
-      svg.appendChild(mmPulse); svg.appendChild(mmDot);
+      mmDot.appendChild(mmPulse);
+      mmDot.appendChild(svgEl("circle", { r: 12, class: "mm-dot" }));
+      svg.appendChild(mmDot);
       minimap.appendChild(svg);
     }
     function updateMinimap(roomId) {
       var r = mmRooms[roomId];
       if (!r || !mmDot) return;
       var cx = r.x + r.w / 2, cy = r.y + r.h / 2;
-      mmDot.setAttribute("cx", cx); mmDot.setAttribute("cy", cy);
-      mmPulse.setAttribute("cx", cx); mmPulse.setAttribute("cy", cy);
+      mmDot.style.transform = "translate(" + cx + "px," + cy + "px)"; /* glides via CSS */
       $$(".mm-room", minimap).forEach(function (el, k) {
         el.classList.toggle("is-current", el.getAttribute("aria-label") === "Go to " + r.name);
       });
     }
 
+    /* ---- scene change motion ----
+       Hotspot: the old view pushes in toward the dot while the new one settles,
+       so it feels like walking forward. Pills / keys: a gentle settle.       */
+    /* Phase 1 runs before the .is-on swap so both scenes start from the right state. */
+    function stepPrepare(from, to, origin) {
+      if (origin) {
+        from.el.style.transformOrigin = origin.x + "px " + origin.y + "px";
+        from.el.classList.add("is-stepping");
+        setTimeout(function () { from.el.classList.remove("is-stepping"); from.el.style.transformOrigin = ""; }, 1000);
+      }
+      to.el.classList.add(origin ? "is-arriving" : "is-settling");
+    }
+    /* Phase 2: commit the start frame, then let the new scene ease in. */
+    function stepRun(to) {
+      void to.el.offsetWidth;
+      to.el.classList.remove("is-arriving", "is-settling");
+    }
+
     /* ---- scene change ---- */
-    function go(i) {
+    function go(i, origin) {
       if (i < 0) return;
       if (!inited) init();
+      var prevIdx = idx;
       idx = (i + scenes.length) % scenes.length;
+      var animate = !reduceMotion.matches && prevIdx !== idx && flatScenes[prevIdx] && flatScenes[prevIdx].el.classList.contains("is-on");
       var s = scenes[idx];
       var usePano = !!(viewer && panoAvail[s.id]);
 
@@ -462,6 +532,7 @@
 
       ensureLoaded(idx);
       ensureLoaded((idx + 1) % scenes.length);
+      if (animate) stepPrepare(flatScenes[prevIdx], flatScenes[idx], origin);
       flatScenes.forEach(function (f, k) {
         var on = k === idx;
         f.el.classList.toggle("is-on", on);
@@ -470,6 +541,7 @@
       });
       var f = flatScenes[idx];
       if (f.offset === null) setOffset(f, bounds().min / 2);
+      if (animate) stepRun(f);
 
       pills.forEach(function (b, k) { b.setAttribute("aria-current", k === idx ? "true" : "false"); });
       var p = pills[idx];
@@ -809,41 +881,116 @@
       if (mq.addEventListener) mq.addEventListener("change", layout); else mq.addListener(layout);
     });
 
-    /* lightbox */
+    /* lightbox: the photo grows out of its thumbnail and shrinks back into it on close */
     var lb = $("#lightbox"), fig = $("#lbFigure"), counter = $("#lbCounter");
+    var backdrop = document.createElement("div");
+    backdrop.className = "lb-backdrop";
+    lb.insertBefore(backdrop, lb.firstChild);
     var lbImg = makeImg(items[0].img, "", null, null, false);
     lbImg.removeAttribute("src");
     fig.appendChild(lbImg);
-    var cur = 0, returnTo = null;
+    var cur = 0, returnTo = null, busy = false;
+    var EASE_OUT = "cubic-bezier(.2,.8,.2,1)";
+    var END = { transform: "translate(0px, 0px) scale(1)", clipPath: "inset(0px 0px round 8px)" };
 
-    function show(i) {
+    function decoded(img) {
+      return (img.decode ? img.decode() : Promise.resolve()).catch(function () {});
+    }
+    /* Start frame that makes the big photo sit exactly over the cropped thumbnail. */
+    function frameFrom(rect) {
+      var to = lbImg.getBoundingClientRect();
+      if (!to.width || !rect.width) return null;
+      var sc = Math.max(rect.width / to.width, rect.height / to.height);
+      var dx = (rect.left + rect.width / 2) - (to.left + to.width / 2);
+      var dy = (rect.top + rect.height / 2) - (to.top + to.height / 2);
+      var ix = Math.max(0, (to.width - rect.width / sc) / 2);
+      var iy = Math.max(0, (to.height - rect.height / sc) / 2);
+      return {
+        transform: "translate(" + dx + "px, " + dy + "px) scale(" + sc + ")",
+        clipPath: "inset(" + iy + "px " + ix + "px round " + (8 / sc) + "px)"
+      };
+    }
+    function lockScroll(on) {
+      if (on) document.body.style.paddingRight = (window.innerWidth - document.documentElement.clientWidth) + "px";
+      else document.body.style.paddingRight = "";
+      document.body.classList.toggle("no-scroll", on);
+    }
+
+    function show(i, dir) {
       cur = (i + items.length) % items.length;
       lbImg.classList.remove("is-missing");
       lbImg.setAttribute("data-name", items[cur].img);
-      lbImg.src = imgSrc(items[cur].img);
       lbImg.alt = items[cur].alt;
       counter.textContent = (cur + 1) + " / " + items.length;
+      if (dir && !reduceMotion.matches) {
+        lbImg.style.opacity = "0";
+        lbImg.src = imgSrc(items[cur].img);
+        decoded(lbImg).then(function () {
+          lbImg.style.opacity = "";
+          lbImg.animate(
+            [{ opacity: 0, transform: "translateX(" + (dir * 48) + "px)" }, { opacity: 1, transform: "translateX(0)" }],
+            { duration: 520, easing: EASE_OUT }
+          );
+        });
+      } else {
+        lbImg.src = imgSrc(items[cur].img);
+      }
     }
     function open(i) {
+      if (busy) return;
       returnTo = buttons[i];
       show(i);
+      lockScroll(true);
       lb.hidden = false;
-      document.body.classList.add("no-scroll");
       $("#lbClose").focus();
+      if (reduceMotion.matches) return;
+      busy = true;
+      lb.classList.add("is-moving");
+      lbImg.style.visibility = "hidden";
+      decoded(lbImg).then(function () {
+        lbImg.style.visibility = "";
+        var from = frameFrom(buttons[i].getBoundingClientRect());
+        backdrop.animate({ opacity: [0, 1] }, { duration: 500, easing: "ease-out" });
+        var a = from
+          ? lbImg.animate([from, END], { duration: 700, easing: EASE_OUT })
+          : lbImg.animate({ opacity: [0, 1] }, { duration: 400 });
+        setTimeout(function () { lb.classList.remove("is-moving"); }, 380);
+        a.onfinish = a.oncancel = function () { busy = false; };
+      });
     }
     function close() {
-      lb.hidden = true;
-      document.body.classList.remove("no-scroll");
-      if (returnTo) returnTo.focus();
+      if (lb.hidden || busy) return;
+      var thumb = buttons[cur];
+      returnTo = thumb;
+      var finish = function () {
+        lb.hidden = true;
+        lb.classList.remove("is-moving");
+        lbImg.getAnimations().forEach(function (x) { x.cancel(); });
+        backdrop.getAnimations().forEach(function (x) { x.cancel(); });
+        lockScroll(false);
+        busy = false;
+        if (returnTo) returnTo.focus({ preventScroll: true });
+      };
+      if (reduceMotion.matches) { finish(); return; }
+      busy = true;
+      lb.classList.add("is-moving");
+      var r = thumb.getBoundingClientRect();
+      var onScreen = r.bottom > 0 && r.top < window.innerHeight;
+      var to = onScreen ? frameFrom(r) : null;
+      var a = to
+        ? lbImg.animate([END, to], { duration: 560, easing: "cubic-bezier(.45,0,.2,1)", fill: "forwards" })
+        : lbImg.animate([{ opacity: 1, transform: "scale(1)" }, { opacity: 0, transform: "scale(.96)" }], { duration: 300, fill: "forwards" });
+      backdrop.animate({ opacity: [1, 0] }, { duration: 520, easing: "ease-in-out", fill: "forwards" });
+      a.onfinish = finish;
     }
     $("#lbClose").addEventListener("click", close);
-    $("#lbPrev").addEventListener("click", function () { show(cur - 1); });
-    $("#lbNext").addEventListener("click", function () { show(cur + 1); });
-    lb.addEventListener("click", function (e) { if (e.target === lb) close(); });
+    $("#lbPrev").addEventListener("click", function () { show(cur - 1, -1); });
+    $("#lbNext").addEventListener("click", function () { show(cur + 1, 1); });
+    lb.addEventListener("click", function (e) { if (e.target === lb || e.target === backdrop || e.target === fig) close(); });
     lb.addEventListener("keydown", function (e) {
       if (e.key === "Escape") close();
-      else if (e.key === "ArrowLeft") show(cur - 1);
-      else if (e.key === "ArrowRight") show(cur + 1);
+      else if (e.key === "ArrowLeft") show(cur - 1, -1);
+      else if (e.key === "ArrowRight") show(cur + 1, 1);
       trapFocus(lb, e);
     });
     var sx = null;
@@ -851,7 +998,7 @@
     fig.addEventListener("pointerup", function (e) {
       if (sx === null) return;
       var dx = e.clientX - sx; sx = null;
-      if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1));
+      if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
     });
   })();
 

@@ -100,5 +100,10 @@ No build command or configuration is needed.
   - The theme defaults to the visitor's local time and remembers their choice.
   - Each theme's colours are in `css/styles.css`: Day is `:root`, then `html[data-mode="sunset"]` and `html[data-mode="night"]`.
   - Photos can follow the mode too: add `modePhotos: { sunset: "...", night: "..." }` to a scene or room in `data.js`. The Entrance already does this.
-- All motion respects `prefers-reduced-motion`.
+- **Signature animations:**
+  - **Hero opening:** the headline rises line by line and the photo settles in with a slow zoom.
+  - **Theme change:** picking Day, Sunset or Night spreads the new theme across the page in a circle from the button. This uses the View Transitions API; browsers without it get a cross-fade.
+  - **Walkthrough:** tapping a hotspot pushes the view toward that dot, so it feels like walking forward. The mini-map dot glides between rooms.
+  - **Gallery:** the lightbox photo grows out of its thumbnail and shrinks back into it on close. Next and previous slide in.
+- All motion respects `prefers-reduced-motion`: visitors who ask their device for less motion get instant changes instead.
 - The colour tokens are at the top of `css/styles.css` (`:root`).
